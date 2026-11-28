@@ -145,5 +145,12 @@ document.getElementById("mPo").onclick=()=>setMode("po");
 tick();setInterval(tick,1000);
 }
 </script>
+<script>
+(function(){var t;function fit(){try{var b=document.body,s=1;b.style.zoom=1;
+for(var i=0;i<10;i++){var sh=document.documentElement.scrollHeight,ih=window.innerHeight;
+if(sh<=ih+1)break;s=Math.max(.5,s*ih/sh*.985);b.style.zoom=s;if(s<=.5)break}}catch(e){}}
+function go(){clearTimeout(t);t=setTimeout(fit,120)}
+window.addEventListener('resize',go);window.addEventListener('load',go);go();setTimeout(fit,800)})();
+</script>
 </body>
 </html>

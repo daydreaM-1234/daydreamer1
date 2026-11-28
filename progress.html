@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>과목별 진도</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +63,7 @@ function dbg(){const w=innerWidth,h=innerHeight,r=rg(3);let o="";for(let i=0;i<M
 for(let i=0;i<8;i++){const s=4+r()*5;o+=`<use href="#sp" x="${(r()*w-s).toFixed(1)}" y="${(r()*h-s).toFixed(1)}" width="${2*s}" height="${2*s}" fill="#fff"/>`}
 bg.setAttribute("viewBox",`0 0 ${w} ${h}`);bg.innerHTML=o}addEventListener("resize",dbg);dbg()}
 const KEY="studyplanner.progress";
-const DEF=[["세포생물학","기말 범위"],["약학통계학","기말 범위"],["논리적사고와소프트웨어","기말 범위"],["약학기초실습","실습 보고서"],["약사윤리","토론 준비"],["현대인의 뇌질환","기말 범위"]].map(([n,s])=>({name:n,note:s,pct:0}));
+const DEF=[["과목 1","눌러서 이름 바꾸기"],["과목 2",""],["과목 3",""],["과목 4",""],["과목 5",""],["과목 6",""]].map(([n,s])=>({name:n,note:s,pct:0}));
 let mem=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||DEF}catch(e){return mem||DEF}}
 function save(v){mem=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
@@ -89,6 +90,13 @@ function render(){
 }
 document.getElementById("add").onclick=()=>{data.push({name:"새 과목",note:"설명",pct:0});save(data);openI=data.length-1;render()};
 render();
+</script>
+<script>
+(function(){var t;function fit(){try{var b=document.body,s=1;b.style.zoom=1;
+for(var i=0;i<10;i++){var sh=document.documentElement.scrollHeight,ih=window.innerHeight;
+if(sh<=ih+1)break;s=Math.max(.5,s*ih/sh*.985);b.style.zoom=s;if(s<=.5)break}}catch(e){}}
+function go(){clearTimeout(t);t=setTimeout(fit,120)}
+window.addEventListener('resize',go);window.addEventListener('load',go);go();setTimeout(fit,800)})();
 </script>
 </body>
 </html>
