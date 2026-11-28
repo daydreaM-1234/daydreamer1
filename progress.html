@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과목별 진도</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2F4156;--teal:#567C8D;--sky:#C8D9E6;--beige:#F5EFEB;--linen:#F4EFE7;--smoky:#8C9DAD;--white:#FFFFFF;--paper:#FBF9F6;--stamp:"DM Serif Display",Georgia,"Times New Roman",serif;--ko:"Nanum Gothic Coding","Courier New",monospace}
+*{box-sizing:border-box}
+body{background:radial-gradient(circle at 12% 20%,rgba(86,124,141,.35),transparent 38%),radial-gradient(circle at 88% 85%,rgba(47,65,86,.28),transparent 40%),linear-gradient(160deg,#F1F5F8,#DCE7EF 50%,#C8D9E6)}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+html,body{margin:0;min-height:100%;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+.card{margin:14px;background:rgba(244,239,231,.82);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(47,65,86,.10);border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.title{display:inline-block;border:1.5px solid var(--navy);padding:4px 12px;font-family:var(--stamp);font-size:19px;letter-spacing:.06em}
+.sub{font-family:var(--ko);font-size:12px;color:var(--teal);margin-top:6px}
+.add{width:34px;height:34px;border-radius:10px;border:none;background:var(--sky);color:var(--navy);font-size:20px;cursor:pointer}
+.add:hover{background:var(--smoky);color:var(--white)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 22px;position:relative;z-index:1}
+.row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.75)}
+.ico{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;flex:none}
+.txt{flex:1;min-width:0}
+.name,.note{outline:none;border-radius:6px}
+.name{font-family:var(--ko);font-size:13px;font-weight:700}
+.note{font-family:var(--ko);font-size:11px;color:var(--teal);margin-top:2px}
+.name:focus,.note:focus{background:rgba(255,255,255,.7)}
+.ringbox{position:relative;width:48px;height:48px;flex:none;cursor:pointer}
+.ringbox svg{transform:rotate(-90deg)}
+.pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--stamp);font-size:12px}
+.ctrls{display:none;gap:4px;flex:none}
+.row.open .ctrls{display:flex}
+.ctrls button{width:26px;height:26px;border-radius:8px;border:none;background:var(--sky);color:var(--navy);font-weight:800;cursor:pointer}
+.ctrls .x{background:var(--beige);color:var(--teal)}
+.hint{font-family:var(--ko);font-size:11px;color:var(--teal);margin-top:12px}
+.stars{position:absolute;right:66px;top:14px;width:120px;height:60px}
+@media (max-width:420px){.stars{width:84px;right:56px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="sp" viewBox="-10 -10 20 20"><path d="M0-10C.7-2.4 2.4-.7 10 0 2.4.7.7 2.4 0 10-.7 2.4-2.4.7-10 0-2.4-.7-.7-2.4 0-10Z"/></symbol></svg>
+<svg id="bg" aria-hidden="true"></svg>
+<section class="card">
+  <div class="head">
+    <div><div class="title">MY LEARNING</div><div class="sub">과목별 진도</div></div>
+    <button class="add" id="add" aria-label="과목 추가">+</button>
+  </div>
+  <svg class="stars" viewBox="0 0 120 60" aria-hidden="true">
+    <use href="#sp" x="8" y="14" width="26" height="26" fill="#2F4156"/>
+    <use href="#sp" x="44" y="4" width="14" height="14" fill="#8C9DAD"/>
+    <use href="#sp" x="62" y="30" width="18" height="18" fill="#567C8D"/>
+    <use href="#sp" x="92" y="12" width="10" height="10" fill="#2F4156"/>
+    <circle cx="38" cy="46" r="1.6" fill="#8C9DAD"/><circle cx="86" cy="50" r="1.4" fill="#2F4156"/><circle cx="104" cy="34" r="1.6" fill="#8C9DAD"/><circle cx="30" cy="8" r="1.2" fill="#567C8D"/>
+    <path d="M70 18 L104 4 L71 21Z" fill="#C8D9E6"/>
+  </svg>
+  <div class="list" id="list"></div>
+  <div class="hint">링을 누르면 진도를 5%씩 조절할 수 있어요. 과목 이름과 설명은 눌러서 바로 고칠 수 있어요.</div>
+</section>
+<script>
+{const bg=document.getElementById("bg");function rg(s){return()=>(s=s*16807%2147483647)/2147483647}
+function dbg(){const w=innerWidth,h=innerHeight,r=rg(3);let o="";for(let i=0;i<Math.round(w*h/2600);i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.5+r()*0.9).toFixed(2)}" fill="#fff" opacity="${(0.5+r()*0.5).toFixed(2)}"/>`;
+for(let i=0;i<8;i++){const s=4+r()*5;o+=`<use href="#sp" x="${(r()*w-s).toFixed(1)}" y="${(r()*h-s).toFixed(1)}" width="${2*s}" height="${2*s}" fill="#fff"/>`}
+bg.setAttribute("viewBox",`0 0 ${w} ${h}`);bg.innerHTML=o}addEventListener("resize",dbg);dbg()}
+const KEY="studyplanner.progress";
+const DEF=[["세포생물학","기말 범위"],["약학통계학","기말 범위"],["논리적사고와소프트웨어","기말 범위"],["약학기초실습","실습 보고서"],["약사윤리","토론 준비"],["현대인의 뇌질환","기말 범위"]].map(([n,s])=>({name:n,note:s,pct:0}));
+let mem=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||DEF}catch(e){return mem||DEF}}
+function save(v){mem=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+let data=load(),openI=-1;
+const C=2*Math.PI*19;
+const book='<svg width="16" height="16" fill="#567C8D"><use href="#sp" width="16" height="16"/></svg>';
+function render(){
+  const box=document.getElementById("list");box.innerHTML="";
+  data.forEach((it,i)=>{
+    const r=document.createElement("div");r.className="row"+(openI===i?" open":"");
+    const col=it.pct>=100?"#567C8D":"#2F4156";
+    r.innerHTML=`<div class="ico">${book}</div><div class="txt"><div class="name" contenteditable="true"></div><div class="note" contenteditable="true"></div></div>
+    <div class="ctrls"><button data-d="-5">−</button><button data-d="5">+</button><button class="x" data-x>×</button></div>
+    <div class="ringbox"><svg width="48" height="48"><circle cx="24" cy="24" r="19" stroke="rgba(255,255,255,.75)" stroke-width="5" fill="none"/><circle cx="24" cy="24" r="19" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-it.pct/100)}"/></svg><div class="pct">${it.pct}%</div></div>`;
+    const n=r.querySelector(".name"),s=r.querySelector(".note");n.textContent=it.name;s.textContent=it.note;
+    n.onblur=()=>{it.name=n.textContent.trim()||"과목";save(data)};
+    s.onblur=()=>{it.note=s.textContent.trim();save(data)};
+    [n,s].forEach(el=>el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}});
+    r.querySelector(".ringbox").onclick=()=>{openI=openI===i?-1:i;render()};
+    r.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{it.pct=Math.max(0,Math.min(100,it.pct+Number(b.dataset.d)));save(data);render()});
+    r.querySelector("[data-x]").onclick=()=>{data.splice(i,1);openI=-1;save(data);render()};
+    box.appendChild(r);
+  });
+}
+document.getElementById("add").onclick=()=>{data.push({name:"새 과목",note:"설명",pct:0});save(data);openI=data.length-1;render()};
+render();
+</script>
+</body>
+</html>

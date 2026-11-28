@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>시험 D-day</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2F4156;--teal:#567C8D;--sky:#C8D9E6;--beige:#F5EFEB;--linen:#F4EFE7;--smoky:#8C9DAD;--stamp:"DM Serif Display",Georgia,"Times New Roman",serif;--ko:"Nanum Gothic Coding","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{background:radial-gradient(circle at 15% 25%,rgba(86,124,141,.4),transparent 40%),radial-gradient(circle at 85% 80%,rgba(47,65,86,.3),transparent 42%),linear-gradient(160deg,#F1F5F8,#DCE7EF 50%,#C8D9E6)}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:relative;margin:14px;background:rgba(27,38,55,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(47,65,86,.18);color:var(--linen);border-radius:22px;padding:22px 22px 66px;overflow:hidden;min-height:260px}
+.card::before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(244,239,231,.45);border-radius:16px;pointer-events:none}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.head{display:flex;justify-content:space-between;align-items:center;position:relative}
+.lab{border:1.5px solid var(--linen);padding:4px 12px;font-family:var(--stamp);font-size:17px;letter-spacing:.06em}
+.sub{font-family:var(--ko);font-size:11px;color:var(--sky);margin-top:6px}
+.add{width:34px;height:34px;border-radius:10px;border:none;background:rgba(244,239,231,.9);color:var(--navy);font-size:20px;cursor:pointer;line-height:1}
+.add:hover{background:var(--sky)}
+form{display:none;gap:6px;margin-top:14px;flex-wrap:wrap;position:relative}
+form.open{display:flex}
+input{flex:1 1 120px;border:none;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;background:rgba(244,239,231,.95);color:var(--navy)}
+form button{border:none;border-radius:10px;padding:9px 14px;background:var(--sky);color:var(--navy);font-family:var(--ko);font-weight:700;cursor:pointer}
+ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative}
+li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 12px}
+li.soon{border-color:var(--sky);background:rgba(200,217,230,.18)}
+.name{font-family:var(--ko);font-size:14px;font-weight:700}
+.date{font-size:11px;color:var(--sky);margin-top:2px}
+.badge{margin-left:auto;min-width:66px;text-align:center;background:var(--linen);color:var(--navy);border-radius:10px;padding:6px 8px;font-family:var(--stamp);font-size:19px}
+li.past .badge{background:transparent;color:var(--sky);border:1px solid var(--sky)}
+.del{border:none;background:none;color:var(--sky);font-size:16px;cursor:pointer;padding:0 2px}
+.del:hover{color:var(--linen)}
+.empty{margin-top:18px;font-family:var(--ko);font-size:13px;color:var(--sky);line-height:1.6;position:relative}
+.foot{position:absolute;left:22px;right:22px;bottom:20px;text-align:center}
+.foot .lab{display:block;font-size:13px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="sp" viewBox="-10 -10 20 20"><path d="M0-10C.7-2.4 2.4-.7 10 0 2.4.7.7 2.4 0 10-.7 2.4-2.4.7-10 0-2.4-.7-.7-2.4 0-10Z"/></symbol></svg>
+<svg id="bg" aria-hidden="true"></svg>
+<section class="card">
+  <svg id="sky" aria-hidden="true"></svg>
+  <div class="head">
+    <div><div class="lab">EXAM D-DAY</div><div class="sub">시험까지 남은 날</div></div>
+    <button class="add" id="addBtn" aria-label="시험 추가">+</button>
+  </div>
+  <form id="form">
+    <input id="name" placeholder="시험 이름 (예: 세포생물학 기말)" required>
+    <input id="date" type="date" required>
+    <button type="submit">추가</button>
+  </form>
+  <ul id="list"></ul>
+  <div class="empty" id="empty">오른쪽 위 <b>+</b>를 눌러<br>시험 이름과 날짜를 추가해 보세요.</div>
+  <div class="foot"><span class="lab">COUNTING THE STARS TILL THE DAY</span></div>
+</section>
+<script>
+{
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+function stars(w,h,n,big,seed,col,op){const r=rng(seed);let o="";
+  for(let i=0;i<n;i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.5+r()*0.9).toFixed(2)}" fill="${col}" opacity="${(op*(0.5+r()*0.5)).toFixed(2)}"/>`;
+  for(let i=0;i<big;i++){const s=3.5+r()*5;o+=`<use href="#sp" x="${(r()*w-s).toFixed(1)}" y="${(r()*h-s).toFixed(1)}" width="${2*s}" height="${2*s}" fill="${col}" opacity="${op}"/>`}
+  return o}
+const bg=document.getElementById("bg"),sky=document.getElementById("sky");
+function draw(){
+  const W=innerWidth,H=innerHeight;bg.setAttribute("viewBox",`0 0 ${W} ${H}`);bg.innerHTML=stars(W,H,Math.round(W*H/2600),8,3,"#FFFFFF",.95);
+  const w=sky.clientWidth||400,h=sky.clientHeight||260,n=Math.round(w*h/1800);
+  sky.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  sky.innerHTML=stars(w,h,n,Math.max(5,Math.round(n/6)),29,"#F4EFE7",.55);
+}
+const ro=new ResizeObserver(draw);ro.observe(sky);
+const KEY="studyplanner.dday";
+let mem=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return mem||[]}}
+function save(v){mem=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+const KDOW=["일","월","화","수","목","금","토"];
+function diff(ds){const [y,m,d]=ds.split("-").map(Number);const n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
+function render(){
+  const items=load().sort((a,b)=>a.date.localeCompare(b.date));
+  const ul=document.getElementById("list");ul.innerHTML="";
+  document.getElementById("empty").style.display=items.length?"none":"block";
+  items.forEach(it=>{
+    const d=diff(it.date);const li=document.createElement("li");
+    if(d<0)li.className="past";else if(d<=7)li.className="soon";
+    const [y,m,dd]=it.date.split("-").map(Number);const wd=KDOW[new Date(y,m-1,dd).getDay()];
+    li.innerHTML=`<div><div class="name"></div><div class="date">${m}월 ${dd}일 (${wd})</div></div><div class="badge">${d===0?"D-DAY":d>0?"D-"+d:"D+"+(-d)}</div><button class="del" aria-label="삭제">×</button>`;
+    li.querySelector(".name").textContent=it.name;
+    li.querySelector(".del").onclick=()=>{save(load().filter(x=>!(x.name===it.name&&x.date===it.date)));render()};
+    ul.appendChild(li);
+  });
+}
+document.getElementById("addBtn").onclick=()=>{document.getElementById("form").classList.toggle("open");document.getElementById("name").focus()};
+document.getElementById("form").onsubmit=e=>{e.preventDefault();const n=document.getElementById("name").value.trim(),d=document.getElementById("date").value;if(!n||!d)return;const all=load();all.push({name:n,date:d});save(all);e.target.reset();e.target.classList.remove("open");render()};
+render();
+}
+</script>
+</body>
+</html>

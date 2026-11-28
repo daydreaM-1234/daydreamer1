@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Study widgets</title>
+<style>
+html,body{margin:0;background:#DCE7EF}
+.page{max-width:1000px;margin:0 auto;padding:10px}
+iframe{display:block;width:100%;border:0;background:#DCE7EF}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media (max-width:760px){.row{grid-template-columns:1fr}}
+#hello{height:370px}
+@media (max-width:620px){#hello{height:640px}}
+.row iframe{height:370px}
+#progress{height:440px}
+@media (max-width:760px){#progress{height:720px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <iframe id="hello" src="hello.html" title="인사말과 캘린더"></iframe>
+  <div class="row">
+    <iframe src="dday.html" title="시험 D-day"></iframe>
+    <iframe src="timer.html" title="공부 타이머"></iframe>
+  </div>
+  <div class="row">
+    <iframe src="focus.html" title="FOCUS SOUND"></iframe>
+    <iframe src="nights.html" title="STUDY NIGHTS" style="height:420px"></iframe>
+  </div>
+  <iframe id="progress" src="progress.html" title="과목별 진도"></iframe>
+</div>
+</body>
+</html>

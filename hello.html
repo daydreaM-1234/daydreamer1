@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>인사말 + 캘린더</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2F4156;--deep:#1B2637;--teal:#567C8D;--sky:#C8D9E6;--linen:#F4EFE7;--smoky:#8C9DAD;--serif:"DM Serif Display",Georgia,"Times New Roman",serif;--ko:"Nanum Gothic Coding","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{background:radial-gradient(circle at 12% 20%,rgba(86,124,141,.35),transparent 38%),radial-gradient(circle at 88% 85%,rgba(47,65,86,.28),transparent 40%),linear-gradient(160deg,#F1F5F8,#DCE7EF 50%,#C8D9E6)}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.glass{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(47,65,86,.10)}
+.wrap{position:relative;display:grid;grid-template-columns:1fr 1.35fr;gap:14px;padding:14px;min-height:100vh}
+@media (max-width:620px){.wrap{grid-template-columns:1fr}}
+.card{border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.hello{background:var(--deep);color:var(--linen);display:flex;flex-direction:column;min-height:270px;box-shadow:0 10px 30px rgba(27,38,55,.25)}
+#night{position:absolute;inset:0;width:100%;height:100%}
+.hello>*:not(svg){position:relative}
+.eyebrow{font-family:var(--serif);font-size:14px;letter-spacing:.08em;color:rgba(244,239,231,.7)}
+h1{margin:12px 0 0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.05}
+.pill{margin-top:18px;align-self:flex-start;background:var(--linen);color:var(--deep);border-radius:999px;padding:7px 14px;font-family:var(--ko);font-size:12px;font-weight:700}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.month{font-family:var(--serif);font-size:20px;letter-spacing:.04em}
+.nav{display:flex;gap:6px}
+.nav button{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.55);color:var(--navy);font-size:14px;cursor:pointer}
+.nav button:hover{background:var(--navy);color:var(--linen)}
+.today-btn{width:auto!important;border-radius:999px!important;padding:0 10px;font-family:var(--ko);font-size:11px!important;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid rgba(255,255,255,.85);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.35)}
+.dow{font-family:var(--serif);font-size:12px;letter-spacing:.04em;text-align:center;padding:8px 0;background:rgba(200,217,230,.45);color:var(--teal)}
+.day{height:36px;display:flex;align-items:center;justify-content:center;font-size:12px;border-top:1px solid rgba(255,255,255,.7)}
+.day span{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.day.other{color:var(--smoky);opacity:.6}
+.day.sun{color:var(--teal)}
+.day.today span{background:var(--deep);color:var(--linen);font-weight:700}
+</style>
+</head>
+<body>
+<svg id="bg" aria-hidden="true"></svg>
+<div class="wrap">
+  <section class="card hello">
+    <svg id="night" aria-hidden="true"></svg>
+    <div class="eyebrow">WEEKLY STUDY PLANNER</div>
+    <h1 id="greet"></h1>
+    <div class="pill" id="todayPill"></div>
+  </section>
+  <section class="card glass">
+    <div class="calhead">
+      <div class="month" id="monthLabel"></div>
+      <div class="nav">
+        <button id="prev" aria-label="이전 달">‹</button>
+        <button id="now" class="today-btn">오늘</button>
+        <button id="next" aria-label="다음 달">›</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+<script>
+{
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+const bg=document.getElementById("bg");
+function drawBg(){const w=innerWidth,h=innerHeight,r=rng(3);let o="";
+  for(let i=0;i<Math.round(w*h/2600);i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.5+r()*0.9).toFixed(2)}" fill="#fff" opacity="${(0.5+r()*0.5).toFixed(2)}"/>`;
+  bg.setAttribute("viewBox",`0 0 ${w} ${h}`);bg.innerHTML=o}
+function star5(cx,cy,R){let p="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*.45:R;p+=(i?"L":"M")+(cx+Math.cos(a)*rr).toFixed(1)+" "+(cy+Math.sin(a)*rr).toFixed(1)}return p+"Z"}
+const night=document.getElementById("night");
+function drawNight(){
+  const w=night.clientWidth||400,h=night.clientHeight||270,r=rng(17);
+  night.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  let o=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121B28"/><stop offset=".5" stop-color="#1B2637"/><stop offset="1" stop-color="#2A3D57"/></linearGradient>
+  <filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0"/></filter></defs>
+  <rect width="${w}" height="${h}" fill="url(#g)"/>`;
+  const top=h*.42;
+  for(let i=0;i<Math.round(w*h/420);i++){const y=top+Math.pow(r(),.7)*(h-top),x=r()*w,l=8+r()*(10+(y-top)/(h-top)*40),k=(y-top)/(h-top);
+    o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}c${(l*.3).toFixed(1)} -2 ${(l*.6).toFixed(1)} 2 ${l.toFixed(1)} 0" stroke="#4A6283" stroke-width="${(1+k*2.4).toFixed(1)}" stroke-linecap="round" fill="none" opacity="${(.25+k*.45).toFixed(2)}"/>`}
+  for(let i=0;i<Math.round(w*h/2400);i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*top*1.1).toFixed(1)}" r="${(0.4+r()*0.8).toFixed(2)}" fill="#F4EFE7" opacity="${(0.35+r()*0.5).toFixed(2)}"/>`;
+  for(let i=0;i<Math.round(w/45);i++){const y=top+r()*(h-top),R=2.5+r()*4.5;o+=`<path d="${star5(r()*w,y,R)}" fill="#F4EFE7" opacity="${(.55+r()*.4).toFixed(2)}"/>`}
+  for(let i=0;i<4;i++){o+=`<path d="${star5(r()*w,r()*top,1.8+r()*2)}" fill="#F4EFE7" opacity=".7"/>`}
+  o+=`<rect width="${w}" height="${h}" filter="url(#gr)"/>`;
+  night.innerHTML=o;
+}
+const ro=new ResizeObserver(drawNight);ro.observe(night);
+addEventListener("resize",drawBg);drawBg();
+const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+const DOW=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const KDOW=["일","월","화","수","목","금","토"];
+const GREET=[[5,"Good morning."],[11,"Good afternoon."],[17,"Good evening."],[21,"Good night."]];
+function greet(){const h=new Date().getHours();let g=GREET[3];for(const x of GREET)if(h>=x[0])g=x;document.getElementById("greet").textContent=g[1]}
+greet();setInterval(greet,60000);
+const t=new Date();
+let view=new Date(t.getFullYear(),t.getMonth(),1);
+document.getElementById("todayPill").textContent=`${t.getMonth()+1}월 ${t.getDate()}일 ${KDOW[t.getDay()]}요일`;
+function render(){
+  const y=view.getFullYear(),m=view.getMonth();
+  document.getElementById("monthLabel").textContent=`${MONTHS[m]} ${y}`;
+  let html=DOW.map(d=>`<div class="dow">${d}</div>`).join("");
+  const start=new Date(y,m,1-new Date(y,m,1).getDay());
+  const cells=Math.ceil((new Date(y,m,1).getDay()+new Date(y,m+1,0).getDate())/7)*7;
+  for(let i=0;i<cells;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+    const c=["day",d.getMonth()!==m?"other":"",d.getDay()===0?"sun":"",d.toDateString()===t.toDateString()?"today":""].join(" ");
+    html+=`<div class="${c}"><span>${d.getDate()}</span></div>`;
+  }
+  document.getElementById("grid").innerHTML=html;
+}
+document.getElementById("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+document.getElementById("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+document.getElementById("now").onclick=()=>{view=new Date(t.getFullYear(),t.getMonth(),1);render()};
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>FOCUS SOUND</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2F4156;--deep:#1B2637;--teal:#567C8D;--sky:#C8D9E6;--linen:#F4EFE7;--smoky:#8C9DAD;--serif:"DM Serif Display",Georgia,"Times New Roman",serif;--ko:"Nanum Gothic Coding","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{background:radial-gradient(circle at 12% 20%,rgba(86,124,141,.35),transparent 38%),radial-gradient(circle at 88% 85%,rgba(47,65,86,.28),transparent 40%),linear-gradient(160deg,#F1F5F8,#DCE7EF 50%,#C8D9E6)}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:relative;margin:14px;padding:20px;border-radius:22px;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(47,65,86,.10);min-height:250px}
+.lab{display:inline-block;border:1.5px solid var(--navy);padding:4px 12px;font-family:var(--serif);font-size:17px;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:18px;margin-top:18px}
+.play{width:64px;height:64px;border-radius:50%;border:none;background:var(--deep);color:var(--linen);cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(27,38,55,.25)}
+.play:hover{background:var(--navy)}
+.now{font-family:var(--serif);font-size:24px;line-height:1.1}
+.state{font-family:var(--ko);font-size:11px;color:var(--teal);margin-top:4px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:28px;margin-left:auto}
+.eq i{width:5px;border-radius:3px;background:var(--smoky);height:6px}
+.on .eq i{background:var(--deep);animation:eq 1.1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.35s}.eq i:nth-child(4){animation-delay:.55s}.eq i:nth-child(5){animation-delay:.25s}
+@keyframes eq{0%,100%{height:6px}50%{height:26px}}
+@media (prefers-reduced-motion:reduce){.on .eq i{animation:none;height:16px}}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.chips button{border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.55);border-radius:12px;padding:10px 4px;font-family:var(--ko);font-size:12px;font-weight:700;color:var(--navy);cursor:pointer}
+.chips button.sel{background:var(--linen);border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+@media (max-width:360px){.chips{grid-template-columns:repeat(2,1fr)}}
+.vol{display:flex;align-items:center;gap:10px;margin-top:16px;font-family:var(--ko);font-size:11px;color:var(--teal)}
+input[type=range]{flex:1;accent-color:var(--deep)}
+</style>
+</head>
+<body>
+<svg id="bg" aria-hidden="true"></svg>
+<section class="card" id="card">
+  <div class="lab">FOCUS SOUND</div>
+  <div class="row">
+    <button class="play" id="play" aria-label="재생"><svg id="ico" width="22" height="22" viewBox="0 0 24 24" fill="#F4EFE7"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <div><div class="now" id="now"></div><div class="state" id="state">멈춤</div></div>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="vol"><span>볼륨</span><input type="range" id="vol" min="0" max="100" value="50" aria-label="볼륨"></div>
+</section>
+<script>
+{
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+const bg=document.getElementById("bg");
+function drawBg(){const w=innerWidth,h=innerHeight,r=rng(5);let o="";for(let i=0;i<Math.round(w*h/2600);i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.5+r()*0.9).toFixed(2)}" fill="#fff" opacity="${(0.5+r()*0.5).toFixed(2)}"/>`;bg.setAttribute("viewBox",`0 0 ${w} ${h}`);bg.innerHTML=o}
+addEventListener("resize",drawBg);drawBg();
+const SOUNDS=[["rain","빗소리","Rain"],["waves","파도","Waves"],["white","백색소음","White noise"],["brown","브라운 노이즈","Brown noise"]];
+const KEY="studyplanner.focus";
+let pref={sound:"rain",vol:50};try{Object.assign(pref,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(pref))}catch(e){}}
+let ctx=null,master=null,nodes=[],playing=false;
+function buf(type){const n=ctx.sampleRate*4,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;
+    if(type==="white")d[i]=w*.35;
+    else if(type==="brown"){l=(l+.02*w)/1.02;d[i]=l*3.2}
+    else{b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.08}}
+  return b}
+function src(type){const s=ctx.createBufferSource();s.buffer=buf(type);s.loop=true;s.start();nodes.push(s);return s}
+function build(kind){
+  if(kind==="white")src("white").connect(master);
+  else if(kind==="brown")src("brown").connect(master);
+  else if(kind==="rain"){const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2600;bp.Q.value=.45;src("pink").connect(bp);bp.connect(master);
+    const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=6500;const g=ctx.createGain();g.gain.value=.25;src("white").connect(hp);hp.connect(g);g.connect(master);nodes.push(bp,hp,g)}
+  else{const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;const wg=ctx.createGain();wg.gain.value=.5;
+    const lfo=ctx.createOscillator();lfo.frequency.value=.09;const lg=ctx.createGain();lg.gain.value=.45;lfo.connect(lg);lg.connect(wg.gain);lfo.start();
+    src("brown").connect(lp);lp.connect(wg);wg.connect(master);nodes.push(lp,wg,lfo,lg)}
+}
+function stopAll(){nodes.forEach(n=>{try{n.stop&&n.stop()}catch(e){}try{n.disconnect()}catch(e){}});nodes=[]}
+function start(){
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){document.getElementById("state").textContent="이 브라우저에서는 소리를 낼 수 없어요";return}ctx=new AC();master=ctx.createGain();master.connect(ctx.destination)}
+  ctx.resume();master.gain.value=pref.vol/100;stopAll();build(pref.sound);playing=true;ui()}
+function stop(){stopAll();playing=false;ui()}
+function ui(){
+  const s=SOUNDS.find(x=>x[0]===pref.sound);
+  document.getElementById("now").textContent=s[2];
+  document.getElementById("state").textContent=playing?`${s[1]} 재생 중`:"멈춤";
+  document.getElementById("card").classList.toggle("on",playing);
+  document.getElementById("ico").innerHTML=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4.5v15l13-7.5z"/>';
+  document.getElementById("play").setAttribute("aria-label",playing?"일시정지":"재생");
+  document.getElementById("chips").innerHTML=SOUNDS.map(x=>`<button data-k="${x[0]}" class="${x[0]===pref.sound?"sel":""}">${x[1]}</button>`).join("");
+  document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{pref.sound=b.dataset.k;save();if(playing)start();else ui()});
+}
+document.getElementById("play").onclick=()=>playing?stop():start();
+const vol=document.getElementById("vol");vol.value=pref.vol;
+vol.oninput=()=>{pref.vol=+vol.value;save();if(master)master.gain.value=pref.vol/100};
+ui();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>STUDY NIGHTS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2F4156;--deep:#1B2637;--teal:#567C8D;--sky:#C8D9E6;--linen:#F4EFE7;--smoky:#8C9DAD;--serif:"DM Serif Display",Georgia,"Times New Roman",serif;--ko:"Nanum Gothic Coding","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{background:radial-gradient(circle at 12% 20%,rgba(86,124,141,.35),transparent 38%),radial-gradient(circle at 88% 85%,rgba(47,65,86,.28),transparent 40%),linear-gradient(160deg,#F1F5F8,#DCE7EF 50%,#C8D9E6)}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:relative;margin:14px;padding:20px;border-radius:22px;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(47,65,86,.10)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lab{border:1.5px solid var(--navy);padding:4px 12px;font-family:var(--serif);font-size:17px;letter-spacing:.06em}
+.nav{display:flex;align-items:center;gap:6px;font-family:var(--serif);font-size:15px}
+.nav button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.55);color:var(--navy);cursor:pointer}
+.count{display:flex;align-items:baseline;gap:8px;margin:14px 0 10px}
+.count b{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1}
+.count span{font-family:var(--ko);font-size:12px;color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-family:var(--serif);font-size:11px;color:var(--teal);padding-bottom:2px}
+.d{aspect-ratio:1;max-height:44px;border:none;border-radius:10px;background:rgba(255,255,255,.4);cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;padding:0}
+.d svg{width:62%;height:62%}
+.d .n{position:absolute;left:5px;top:3px;font-size:9px;color:var(--smoky);font-family:var(--ko)}
+.d.lit{background:var(--deep)}
+.d.lit .n{color:rgba(244,239,231,.7)}
+.d.today{box-shadow:inset 0 0 0 1.5px var(--deep)}
+.d.future{opacity:.45;cursor:default}
+.blank{visibility:hidden}
+.hint{font-family:var(--ko);font-size:11px;color:var(--teal);margin-top:10px}
+</style>
+</head>
+<body>
+<svg id="bg" aria-hidden="true"></svg>
+<section class="card">
+  <div class="head">
+    <div class="lab">STUDY NIGHTS</div>
+    <div class="nav"><button id="prev" aria-label="이전 달">‹</button><span id="mon"></span><button id="next" aria-label="다음 달">›</button></div>
+  </div>
+  <div class="count"><b id="cnt">0</b><span id="cntLbl">nights</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="hint">공부한 날을 누르면 별이 켜져요. 다시 누르면 꺼져요.</div>
+</section>
+<script>
+{
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+const bg=document.getElementById("bg");
+function drawBg(){const w=innerWidth,h=innerHeight,r=rng(7);let o="";for(let i=0;i<Math.round(w*h/2600);i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.5+r()*0.9).toFixed(2)}" fill="#fff" opacity="${(0.5+r()*0.5).toFixed(2)}"/>`;bg.setAttribute("viewBox",`0 0 ${w} ${h}`);bg.innerHTML=o}
+addEventListener("resize",drawBg);drawBg();
+const KEY="studyplanner.nights",TKEY="studyplanner.timer";
+let mem={};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return mem}}
+function save(v){mem=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+function timerDays(){try{return (JSON.parse(localStorage.getItem(TKEY))||{}).totals||{}}catch(e){return {}}}
+const dk=(y,m,d)=>`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const STAR='<svg viewBox="-10 -10 20 20"><path d="M0-9.5L2.2-3 9-2.9 3.6 1.2 5.6 7.8 0 3.9-5.6 7.8-3.6 1.2-9-2.9-2.2-3Z" fill="FILL"/></svg>';
+const t=new Date();let y=t.getFullYear(),m=t.getMonth();
+function render(){
+  const marks=load(),tim=timerDays();
+  document.getElementById("mon").textContent=`${m+1}월`;
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let html=["S","M","T","W","T","F","S"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<first;i++)html+=`<div class="blank"></div>`;
+  let c=0;
+  for(let d=1;d<=days;d++){
+    const k=dk(y,m,d),auto=(tim[k]||0)>=60,lit=marks[k]===true||(auto&&marks[k]!==false);
+    const fut=new Date(y,m,d)>t,isT=k===dk(t.getFullYear(),t.getMonth(),t.getDate());
+    if(lit)c++;
+    html+=`<button class="d${lit?" lit":""}${fut?" future":""}${isT?" today":""}" data-k="${k}" data-auto="${auto?1:0}" ${fut?"disabled":""} aria-label="${m+1}월 ${d}일${lit?" 공부함":""}"><span class="n">${d}</span>${STAR.replace("FILL",lit?"#F4EFE7":"rgba(140,157,173,.35)")}</button>`;
+  }
+  document.getElementById("grid").innerHTML=html;
+  document.getElementById("cnt").textContent=c;
+  document.getElementById("cntLbl").textContent=c===1?"night":"nights";
+  document.querySelectorAll(".d:not(.future)").forEach(b=>b.onclick=()=>{
+    const all=load(),k=b.dataset.k,isLit=b.classList.contains("lit");
+    if(isLit)all[k]=false;else all[k]=true;
+    if(all[k]===(b.dataset.auto==="1"))delete all[k];
+    save(all);render()});
+}
+document.getElementById("prev").onclick=()=>{m--;if(m<0){m=11;y--}render()};
+document.getElementById("next").onclick=()=>{m++;if(m>11){m=0;y++}render()};
+addEventListener("storage",render);
+render();
+}
+</script>
+</body>
+</html>

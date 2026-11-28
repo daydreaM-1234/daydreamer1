@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>공부 타이머</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2F4156;--teal:#567C8D;--sky:#C8D9E6;--beige:#F5EFEB;--linen:#F4EFE7;--smoky:#8C9DAD;--white:#FFFFFF;--paper:#FBF9F6;--stamp:"DM Serif Display",Georgia,"Times New Roman",serif;--ko:"Nanum Gothic Coding","Courier New",monospace}
+*{box-sizing:border-box}
+body{background:radial-gradient(circle at 12% 20%,rgba(86,124,141,.35),transparent 38%),radial-gradient(circle at 88% 85%,rgba(47,65,86,.28),transparent 40%),linear-gradient(160deg,#F1F5F8,#DCE7EF 50%,#C8D9E6)}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+html,body{margin:0;min-height:100%;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+.card{margin:14px;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(47,65,86,.10);border-radius:22px;padding:20px;position:relative;overflow:hidden;min-height:260px}
+.orbits{position:absolute;left:-60px;top:-50px;width:330px;height:330px;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
+.lab{border:1.5px solid var(--navy);padding:4px 12px;font-family:var(--stamp);font-size:17px;letter-spacing:.06em}
+.modes{display:inline-flex;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:3px}
+.modes button{border:none;background:none;color:var(--teal);font-family:var(--ko);font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer}
+.modes button.on{background:var(--navy);color:var(--linen)}
+.main{display:grid;grid-template-columns:150px 1fr;gap:40px;align-items:center;margin-top:14px;position:relative}
+.deck{position:relative;width:150px;height:150px}
+.vinyl{width:150px;height:150px;display:block}
+.running .vinyl{animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arm{position:absolute;right:-26px;top:-10px;width:70px;height:120px;transform-origin:56px 14px;transform:rotate(-6deg);transition:transform .6s ease}
+.running .arm{transform:rotate(16deg)}
+@media (prefers-reduced-motion:reduce){.running .vinyl{animation:none}.arm{transition:none}}
+.big{font-family:var(--stamp);font-size:32px;letter-spacing:.01em;white-space:nowrap}
+.cap{font-family:var(--ko);font-size:11px;color:var(--teal);margin-top:4px}
+.session{font-family:var(--stamp);font-size:17px;margin-top:12px}
+.phase{font-family:var(--ko);font-size:11px;color:var(--teal);margin-left:6px;font-weight:700}
+.ctrl{display:flex;gap:8px;margin-top:10px}
+.ctrl button{border:none;border-radius:12px;padding:9px 16px;font-family:var(--ko);font-size:13px;font-weight:700;cursor:pointer}
+.go{background:#1B2637;color:var(--linen)}
+.go:hover{background:var(--teal)}
+.reset{background:transparent;color:var(--navy);border:1.5px solid var(--navy)!important}
+.week{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;padding-top:12px;border-top:1.5px dashed rgba(47,65,86,.25);position:relative}
+.wk{font-family:var(--stamp);font-size:14px;letter-spacing:.06em;color:var(--teal);align-self:center}
+.bars{display:flex;gap:10px}
+.bar{display:flex;flex-direction:column;align-items:center;gap:4px}
+.track{height:50px;width:10px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95);position:relative;overflow:hidden}
+.fill{position:absolute;left:0;right:0;bottom:0;background:var(--smoky);border-radius:999px}
+.bar.today .fill{background:var(--navy)}
+.lbl{font-family:var(--ko);font-size:10px;color:var(--smoky);font-weight:700}
+.bar.today .lbl{color:var(--navy)}
+@media (max-width:420px){.main{grid-template-columns:110px 1fr;gap:30px}.deck,.vinyl{width:110px;height:110px}.arm{width:52px;height:90px;right:-20px;transform-origin:42px 10px}.big{font-size:22px}.wk{display:none}.bars{gap:7px;width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="sp" viewBox="-10 -10 20 20"><path d="M0-10C.7-2.4 2.4-.7 10 0 2.4.7.7 2.4 0 10-.7 2.4-2.4.7-10 0-2.4-.7-.7-2.4 0-10Z"/></symbol></svg>
+<svg id="bg" aria-hidden="true"></svg>
+<section class="card" id="card">
+  <svg class="orbits" viewBox="0 0 330 330" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width=".9" opacity=".8">
+    <circle cx="165" cy="165" r="150"/><circle cx="165" cy="165" r="118" stroke-dasharray="2 4"/><circle cx="240" cy="90" r="60"/><path d="M15 165h300M165 15v300" stroke-dasharray="1 5"/>
+    <circle cx="300" cy="230" r="3" fill="#8C9DAD"/><circle cx="62" cy="60" r="2" fill="#8C9DAD"/>
+  </svg>
+  <div class="top">
+    <div class="lab">TODAY'S STUDY</div>
+    <div class="modes"><button id="mSw" class="on">스톱워치</button><button id="mPo">뽀모도로 25/5</button></div>
+  </div>
+  <div class="main">
+    <div class="deck">
+      <svg class="vinyl" viewBox="0 0 160 160" aria-hidden="true">
+        <defs><clipPath id="disc"><circle cx="80" cy="80" r="77"/></clipPath></defs>
+        <circle cx="80" cy="80" r="78" fill="#1B2637"/>
+        <g clip-path="url(#disc)" id="discStars"></g>
+        <g fill="none" stroke="#C8D9E6" stroke-opacity=".22" stroke-width=".7"><circle cx="80" cy="80" r="70"/><circle cx="80" cy="80" r="61"/><circle cx="80" cy="80" r="52"/><circle cx="80" cy="80" r="43"/><circle cx="80" cy="80" r="34"/></g>
+        <circle cx="80" cy="80" r="22" fill="#F4EFE7"/>
+        <circle cx="80" cy="80" r="16" fill="none" stroke="#8C9DAD" stroke-width=".7"/>
+        <use href="#sp" x="72" y="60" width="9" height="9" fill="#567C8D"/>
+        <circle cx="80" cy="80" r="2.6" fill="#1B2637"/>
+      </svg>
+      <svg class="arm" viewBox="0 0 70 120" aria-hidden="true">
+        <circle cx="56" cy="14" r="11" fill="#F4EFE7" stroke="#1B2637" stroke-width="2"/>
+        <circle cx="56" cy="14" r="4" fill="#1B2637"/>
+        <path d="M56 14 L50 88 L36 104" fill="none" stroke="#1B2637" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="27" y="99" width="14" height="10" rx="2" transform="rotate(-40 34 104)" fill="#2F4156"/>
+      </svg>
+    </div>
+    <div>
+      <div class="big" id="total">0 H 00 MIN</div>
+      <div class="cap">오늘 쌓인 공부 시간</div>
+      <div class="session"><span id="sess">00:00:00</span><span class="phase" id="phase"></span></div>
+      <div class="ctrl"><button class="go" id="go">시작</button><button class="reset" id="reset">초기화</button></div>
+    </div>
+  </div>
+  <div class="week"><div class="wk">THIS WEEK</div><div class="bars" id="bars"></div></div>
+</section>
+<script>
+{const bg=document.getElementById("bg");function rg(s){return()=>(s=s*16807%2147483647)/2147483647}
+function dbg(){const w=innerWidth,h=innerHeight,r=rg(3);let o="";for(let i=0;i<Math.round(w*h/2600);i++)o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.5+r()*0.9).toFixed(2)}" fill="#fff" opacity="${(0.5+r()*0.5).toFixed(2)}"/>`;
+for(let i=0;i<8;i++){const s=4+r()*5;o+=`<use href="#sp" x="${(r()*w-s).toFixed(1)}" y="${(r()*h-s).toFixed(1)}" width="${2*s}" height="${2*s}" fill="#fff"/>`}
+bg.setAttribute("viewBox",`0 0 ${w} ${h}`);bg.innerHTML=o}addEventListener("resize",dbg);dbg()}
+{
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+const r=rng(5);let o="";
+for(let i=0;i<70;i++){const a=r()*Math.PI*2,d=24+r()*53;o+=`<circle cx="${(80+Math.cos(a)*d).toFixed(1)}" cy="${(80+Math.sin(a)*d).toFixed(1)}" r="${(0.4+r()*0.8).toFixed(2)}" fill="#F4EFE7" opacity="${(0.5+r()*0.5).toFixed(2)}"/>`}
+for(let i=0;i<7;i++){const a=r()*Math.PI*2,d=30+r()*40,s=3+r()*3;o+=`<use href="#sp" x="${(80+Math.cos(a)*d-s).toFixed(1)}" y="${(80+Math.sin(a)*d-s).toFixed(1)}" width="${2*s}" height="${2*s}" fill="#F4EFE7"/>`}
+document.getElementById("discStars").innerHTML=o;
+
+const KEY="studyplanner.timer";
+let mem=null;
+const def={totals:{},mode:"sw",phase:"focus",acc:0,runStart:null};
+function load(){try{return Object.assign({},def,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return mem||Object.assign({},def)}}
+function save(){mem=st;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+let st=load();
+const FOCUS=25*60,BREAK=5*60;
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const now=()=>Date.now();
+function runSec(){return st.runStart?Math.floor((now()-st.runStart)/1000):0}
+function counting(){return st.mode==="sw"||st.phase==="focus"}
+function commit(sec){if(sec>0&&counting()){const k=dkey(new Date());st.totals[k]=(st.totals[k]||0)+sec}}
+function pause(){const x=runSec();commit(x);st.acc+=x;st.runStart=null;save()}
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,"0")).join(":")}
+function tick(){
+  if(st.mode==="po"&&st.runStart){
+    const lim=st.phase==="focus"?FOCUS:BREAK;
+    if(st.acc+runSec()>=lim){commit(lim-st.acc);st.phase=st.phase==="focus"?"break":"focus";st.acc=0;st.runStart=null;save()}
+  }
+  const el=st.acc+runSec();
+  const today=(st.totals[dkey(new Date())]||0)+(st.runStart&&counting()?runSec():0);
+  document.getElementById("total").textContent=`${Math.floor(today/3600)} H ${String(Math.floor(today%3600/60)).padStart(2,"0")} MIN`;
+  if(st.mode==="po"){const lim=st.phase==="focus"?FOCUS:BREAK;document.getElementById("sess").textContent=fmt(Math.max(0,lim-el)).slice(3);document.getElementById("phase").textContent=st.phase==="focus"?"집중":"휴식"}
+  else{document.getElementById("sess").textContent=fmt(el);document.getElementById("phase").textContent="이번 세션"}
+  document.getElementById("go").textContent=st.runStart?"일시정지":"시작";
+  document.getElementById("card").classList.toggle("running",!!st.runStart);
+  document.getElementById("mSw").classList.toggle("on",st.mode==="sw");
+  document.getElementById("mPo").classList.toggle("on",st.mode==="po");
+  bars(today);
+}
+function bars(today){
+  const KD=["일","월","화","수","목","금","토"];
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const vals=days.map((d,i)=>i===6?today:(st.totals[dkey(d)]||0));
+  const max=Math.max(3*3600,...vals);
+  document.getElementById("bars").innerHTML=days.map((d,i)=>`<div class="bar${i===6?" today":""}" title="${Math.round(vals[i]/60)}분"><div class="track"><div class="fill" style="height:${vals[i]/max*100}%"></div></div><div class="lbl">${KD[d.getDay()]}</div></div>`).join("");
+}
+document.getElementById("go").onclick=()=>{if(st.runStart)pause();else{st.runStart=now();save()}tick()};
+document.getElementById("reset").onclick=()=>{if(st.runStart)pause();st.acc=0;st.phase="focus";save();tick()};
+function setMode(m){if(st.mode===m)return;if(st.runStart)pause();st.mode=m;st.acc=0;st.phase="focus";save();tick()}
+document.getElementById("mSw").onclick=()=>setMode("sw");
+document.getElementById("mPo").onclick=()=>setMode("po");
+tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
